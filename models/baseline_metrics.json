@@ -1,7 +1,7 @@
 {
-  "auc_pr": 0.1202,
-  "precision_at_r80": 0.0504,
-  "fpr_at_r80": 0.3075,
-  "f1": 0.1573,
-  "roc_auc": 0.8088
+  "auc_pr": 0.9891,
+  "precision_at_r80": 1.0,
+  "fpr_at_r80": 0.0,
+  "f1": 0.9632,
+  "roc_auc": 0.9977
 }

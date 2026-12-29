@@ -76,7 +76,9 @@ Early stopping triggered at iteration 488 (patience=30).
 
 ### Why the Baseline Is So Strong
 
-The Elliptic feature set includes **72 aggregated neighborhood features** — pre-computed statistics over each node's 1-hop and 2-hop neighbors (counts, sums, means). These implicitly encode graph structure without any GNN. This is why the tabular baseline far exceeds the literature benchmark (~0.65–0.72 AUC-PR reported by Weber et al., 2019, who used only a feature subset).
+The Elliptic feature set includes **72 aggregated neighborhood features** — pre-computed statistics over each node's 1-hop and 2-hop neighbors (counts, sums, means). These implicitly encode graph structure without any GNN, which helps explain why the tabular baseline is so strong.
+
+The score is not directly comparable to Weber et al. (2019). They report precision, recall and F1 rather than AUC-PR (random forest on all features: F1 0.788 on the illicit class), and they test on later time steps (train on 1–34, test on 35–49). This project uses a random split across all 49 time steps, which is an easier test.
 
 **Implication for Week 2:** GraphSAGE must beat **AUC-PR = 0.9891** using dynamic inductive neighborhood aggregation. The advantage GraphSAGE will add is:
 - Inductive generalization to **unseen nodes** (new accounts not in training)
@@ -122,7 +124,7 @@ Artifacts:
 
 ## References
 
-- Weber et al. (2019). *Anti-money laundering in Bitcoin.* KDD Workshop. — Elliptic dataset; reports XGBoost AUC-PR ~0.65–0.72 on a feature subset.
+- Weber et al. (2019). *Anti-money laundering in Bitcoin.* KDD Workshop. — Elliptic dataset; reports precision, recall and F1 for logistic regression, random forest, MLP and graph networks on a time-ordered split.
 - Hamilton et al. (2017). *Inductive representation learning on large graphs.* NeurIPS. — GraphSAGE (Week 2 target).
 
 ---
