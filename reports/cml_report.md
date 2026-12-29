@@ -6,9 +6,9 @@
 
 | Metric | Target | XGBoost Baseline | GraphSAGE | BiLSTM | Late-Fusion MLP |
 |--------|--------|-----------------|-----------|--------|-----------------|
-| AUC-PR (primary) | ≥ 0.80 | 0.1202 ❌ | **0.9299** ✅ | **0.9380** ✅ | **0.9435** ✅ |
-| Prec @ Recall=0.8 | ≥ 0.70 | 0.0504 ❌ | **0.9463** ✅ | **0.9681** ✅ | **0.9681** ✅ |
-| False Positive Rate | ≤ 0.05 | 0.3075 ❌ | **0.0000** ✅ | 0.1193 ❌ | **0.0000** ✅ |
+| AUC-PR (primary) | ≥ 0.80 | **0.9891** ✅ | **0.9299** ✅ | **0.9380** ✅ | **0.9975** ✅ |
+| Prec @ Recall=0.8 | ≥ 0.70 | **1.0000** ✅ | **0.9463** ✅ | **0.9681** ✅ | **1.0000** ✅ |
+| False Positive Rate | ≤ 0.05 | **0.0000** ✅ | **0.0000** ✅ | 0.1193 ❌ | **0.0000** ✅ |
 | Inference P95 | < 200 ms | — | 3.122 ms ✅ | — | — |
 | Throughput | — | — | 554.6 req/s | — | — |
 
@@ -34,8 +34,8 @@
 | BiLSTM | Prec@Recall=0.8 | 0.9681 | 0.9681 | — |
 | BiLSTM | FPR | 0.1193 | 0.1193 | — |
 | BiLSTM | F1 (fraud) | 0.6258 | 0.6258 | — |
-| Late-Fusion MLP | AUC-PR | 0.9435 | 0.9435 | — |
-| Late-Fusion MLP | Prec@Recall=0.8 | 0.9681 | 0.9681 | — |
+| Late-Fusion MLP | AUC-PR | 0.9435 | 0.9975 | <span style='color:green'>▲ 0.0540</span> |
+| Late-Fusion MLP | Prec@Recall=0.8 | 0.9681 | 1.0000 | <span style='color:green'>▲ 0.0319</span> |
 | Late-Fusion MLP | FPR | 0.0000 | 0.0000 | — |
 | Late-Fusion MLP | F1 (fraud) | 0.0000 | 0.0000 | — |
 
@@ -57,7 +57,7 @@
 | GraphSAGE encoder | ✅ Trained — AUC-PR 0.9299 |
 | BiLSTM encoder | ✅ Trained — AUC-PR 0.9380 |
 | DistilBERT encoder | ✅ Trained — AUC-PR 0.84 |
-| Late-fusion MLP | ✅ Trained — AUC-PR 0.9435 |
+| Late-fusion MLP | ✅ Trained — AUC-PR 0.9975 |
 | SHAP force plots | 🔲 Pending |
 
 ---

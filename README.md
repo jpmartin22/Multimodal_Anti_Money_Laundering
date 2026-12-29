@@ -21,7 +21,7 @@ This project builds a **multimodal ML system** that fuses all three signal types
 
 - **GraphSAGE** (PyTorch Geometric) encodes transaction graph structure. The inductive sampling design allows the model to generalize to new accounts at inference time without retraining — a hard requirement for production AML systems encountering thousands of new accounts daily.
 - **DistilBERT** (HuggingFace Transformers) fine-tuned on synthetic payment memo text captures domain-specific language patterns: round-number amounts, vague counterparty descriptions, and high-frequency transfer language that correlate with suspicious activity.
-- **Bidirectional LSTM** encodes 30-day rolling behavioral windows per account, capturing temporal signals such as velocity spikes, unusual transaction hours, and rapid fund cycling.
+- **Bidirectional LSTM** encodes each transaction as a 49-step sequence, with one slot per Elliptic time step. A transaction appears in only one time step, so the sequence mostly captures when it happened. This is a simplified stand-in for account behavior over time (see the limitations in [MODEL_CARD.md](MODEL_CARD.md)).
 
 The three 128/64/64-dimensional embeddings are concatenated and passed through a shared MLP fusion head (256 → 128 → 64 → 1) with Platt calibration, producing a risk score in [0, 1]. SHAP force plots are generated per prediction to satisfy regulatory explainability requirements under Basel IV and FinCEN guidance.
 
@@ -35,13 +35,12 @@ The MLOps stack wraps the models in a production-grade pipeline: DVC versions al
 graph TB
     subgraph Inputs
         A[(Elliptic Bitcoin\n203K txns · 166 feats)]
-        B[(PaySim\n6.3M mobile txns)]
         C[(Synthetic Memos\n~50K descriptions)]
     end
 
     subgraph Encoders
         D["GraphSAGE (PyG)\n2-layer · 128-dim\nFocal loss"]
-        E["BiLSTM\n2-layer · 64-dim\n30-day windows"]
+        E["BiLSTM\n2-layer · 64-dim\n49 time steps"]
         F["DistilBERT\n64-dim CLS proj\nFine-tuned 3 epochs"]
     end
 
@@ -58,7 +57,7 @@ graph TB
     end
 
     A --> D
-    B --> E
+    A --> E
     C --> F
     D --> G
     E --> G
@@ -418,7 +417,7 @@ pre-commit install
 ### Run the pipeline
 
 ```bash
-make data      # Process raw data (expects data/raw/elliptic/ and data/raw/paysim/)
+make data      # Process raw data (expects data/raw/elliptic/)
 make train     # Train baseline; logs to MLflow
 make test      # Run test suite
 make lint      # Ruff + mypy
@@ -644,7 +643,6 @@ multimodal_anti_money_laundering/
 │   └── predict_model.py           # Inference CLI
 ├── data/
 │   ├── raw/elliptic/              # Download from Kaggle (see data/README.md)
-│   ├── raw/paysim/                # Download from Kaggle
 │   └── processed/                 # DVC-tracked processed artifacts
 ├── models/                        # Trained model artifacts
 ├── notebooks/                     # EDA and exploration notebooks
@@ -684,11 +682,10 @@ multimodal_anti_money_laundering/
 1. Hamilton et al. (2017). *Inductive representation learning on large graphs.* NeurIPS. — GraphSAGE.
 2. Sanh et al. (2019). *DistilBERT, a distilled version of BERT.* NeurIPS EMC2. — Text encoder.
 3. Weber et al. (2019). *Anti-money laundering in Bitcoin: Experimenting with GCNs.* KDD Workshop. — Elliptic dataset.
-4. Lopez-Rojas et al. (2016). *PaySim: A financial mobile money simulator.* EMSS. — PaySim dataset.
-5. Lin et al. (2017). *Focal loss for dense object detection.* ICCV. — Focal loss for class imbalance.
-6. Lundberg & Lee (2017). *A unified approach to interpreting model predictions.* NeurIPS. — SHAP.
-7. Mitchell et al. (2019). *Model cards for model reporting.* FAccT. — Regulatory documentation standard.
-8. Fey & Lenssen (2019). *Fast graph representation learning with PyTorch Geometric.* ICLR Workshop.
+4. Lin et al. (2017). *Focal loss for dense object detection.* ICCV. — Focal loss for class imbalance.
+5. Lundberg & Lee (2017). *A unified approach to interpreting model predictions.* NeurIPS. — SHAP.
+6. Mitchell et al. (2019). *Model cards for model reporting.* FAccT. — Regulatory documentation standard.
+7. Fey & Lenssen (2019). *Fast graph representation learning with PyTorch Geometric.* ICLR Workshop.
 
 ---
 
